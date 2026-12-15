@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101411">
+<title>IRONTRACK</title>
+<style>
+:root{--bg:#101411;--panel:#1b211d;--green:#8bea9b;--muted:#a1ada4;--line:#303a32}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:white;font-family:Arial,sans-serif;padding:22px 16px 45px}
+header{max-width:650px;margin:auto}
+.logo{font-size:13px;letter-spacing:4px;color:var(--green);font-weight:bold}
+h1{font-size:34px;margin:9px 0}
+.sub{color:var(--muted);font-size:14px}
+main{max-width:650px;margin:24px auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:15px}
+h2{font-size:20px;margin:0 0 12px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.day{border:1px solid var(--line);background:#202720;color:white;border-radius:10px;padding:12px 2px;font-size:12px}
+.day.active{background:var(--green);color:#102016;border-color:var(--green);font-weight:bold}
+.day.done{outline:2px solid var(--green)}
+.progress{height:9px;background:#303a32;border-radius:20px;overflow:hidden;margin:12px 0}
+.fill{height:100%;width:0;background:var(--green);transition:.2s}
+.muted{color:var(--muted);font-size:13px}
+.exercise{border-top:1px solid var(--line);padding:16px 0}
+.exercise:first-of-type{border:0}
+.exercise h3{font-size:16px;margin:0 0 5px}
+.sets{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.set{background:#29342b;border:1px solid #435044;color:white;border-radius:9px;padding:10px 13px}
+.set.checked{background:var(--green);color:#102016;border-color:var(--green)}
+input{background:#111813;color:white;border:1px solid var(--line);border-radius:8px;padding:10px;width:105px}
+label{font-size:12px;color:var(--muted);margin-right:5px}
+button{cursor:pointer}
+.big{background:var(--green);color:#102016;border:0;border-radius:10px;padding:12px 16px;font-weight:bold}
+.secondary{background:#29342b;color:white;border:1px solid var(--line);border-radius:10px;padding:10px}
+.timer{font-size:38px;font-weight:bold;color:var(--green);margin:10px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:25px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">YOUR TRAINING COMPANION</div>
+<h1>IRONTRACK <span style="color:var(--green)">.</span></h1>
+<div class="sub">Show up. Put in the work. Get stronger.</div>
+</header>
+<main>
+<section class="card">
+<div class="muted">YOUR WEEKLY TRAINING</div>
+<h2 style="margin-top:8px">Workout Schedule</h2>
+<div class="days" id="days"></div>
+</section>
+<section class="card">
+<div class="muted" id="today"></div>
+<h2 id="focus">Chest + Shoulders</h2>
+<div class="muted" id="progressText">0 sets completed</div>
+<div class="progress"><div class="fill" id="progress"></div></div>
+<div id="exercises"></div>
+<button class="secondary" onclick="resetDay()">Reset today's workout</button>
+</section>
+<section class="card">
+<div class="muted">REST TIMER</div>
+<h2>Between-set recovery</h2>
+<div class="timer" id="clock">01:00</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="secondary" onclick="setTimer(30)">30 sec</button>
+<button class="secondary" onclick="setTimer(45)">45 sec</button>
+<button class="secondary" onclick="setTimer(60)">60 sec</button>
+<button class="secondary" onclick="setTimer(90)">90 sec</button>
+</div>
+<div style="display:flex;gap:8px;margin-top:12px">
+<button class="big" onclick="startTimer()">Start</button>
+<button class="secondary" onclick="pauseTimer()">Pause</button>
+<button class="secondary" onclick="setTimer(60)">Reset</button>
+</div>
+</section>
+<section class="card">
+<div class="muted">YOUR PROGRESS</div>
+<h2>Training history</h2>
+<div id="history" class="muted"></div>
+</section>
+<footer>IRONTRACK · BUILT FOR CONSISTENCY</footer>
+</main>
+<script>
+const plans=[
+{day:"Monday",short:"MON",focus:"Chest + Shoulders",items:[["Dumbbell Floor Press",4,15],["Shoulder Press",3,12],["Lateral Raises",3,15]]},
+{day:"Tuesday",short:"TUE",focus:"Back + Biceps",items:[["Single-Arm Rows",4,15],["Bent-Over Rows",3,15],["Hammer Curls",3,15]]},
+{day:"Wednesday",short:"WED",focus:"Legs + Core",items:[["Goblet Squats",3,15],["Romanian Deadlifts",3,15],["Reverse Lunges",3,12],["Dead Bugs",3,15]]},
+{day:"Thursday",short:"THU",focus:"Rest + Recovery",items:[]},
+{day:"Friday",short:"FRI",focus:"Chest + Back",items:[["Dumbbell Floor Press",4,15],["Single-Arm Rows",4,15],["Dumbbell Pullovers",3,15]]},
+{day:"Saturday",short:"SAT",focus:"Shoulders + Arms",items:[["Lateral Raises",3,15],["Bicep Curls",3,15],["Hammer Curls",3,15],["Overhead Tricep Extensions",3,15]]},
+{day:"Sunday",short:"SUN",focus:"Rest",items:[]}
+];
+const key="irontrack-v1";
+let saved=JSON.parse(localStorage.getItem(key)||'{"checks":{},"weights":{},"history":[]}');
+let selected=new Date().getDay()===0?6:new Date().getDay()-1;
+let remaining=60,interval=null;
+function save(){localStorage.setItem(key,JSON.stringify(saved))}
+function dayKey(i){return plans[i].day}
+function render(){
+const p=plans[selected],day=dayKey(selected);
+document.getElementById("days").innerHTML=plans.map((x,i)=>`<button class="day ${i===selected?'active':''} ${saved.history.includes(x.day)?'done':''}" onclick="selectDay(${i})">${x.short}</button>`).join("");
+document.getElementById("today").textContent=day.toUpperCase()+" WORKOUT";
+document.getElementById("focus").textContent=p.focus;
+if(!p.items.length){
+document.getElementById("progressText").textContent="Recovery day — let your body recharge.";
+document.getElementById("progress").style.width="0%";
+document.getElementById("exercises").innerHTML='<p class="muted">No lifting today. Take a walk, stretch gently, hydrate and get good sleep.</p>';
+return;
+}
+let total=p.items.reduce((n,x)=>n+x[1],0),done=0;
+let html="";
+p.items.forEach((x,i)=>{
+let name=x[0],sets=x[1],reps=x[2],weightKey=day+"-"+i;
+html+=`<div class="exercise"><h3>${name}</h3><div class="muted">${sets} sets × ${reps} reps</div><div class="sets">`;
+for(let s=0;s<sets;s++){
+let k=day+"-"+i+"-"+s,checked=!!saved.checks[k];
+if(checked)done++;
+html+=`<button class="set ${checked?'checked':''}" onclick="toggle('${k}')">${checked?'✓ ':'Set '}${s+1}</button>`;
+}
+html+=`</div><label>Weight (lbs)</label><input type="number" min="0" placeholder="e.g. 10" value="${saved.weights[weightKey]||''}" onchange="weight('${weightKey}',this.value)"></div>`;
+});
+document.getElementById("exercises").innerHTML=html;
+let pct=Math.round(done/total*100);
+document.getElementById("progressText").textContent=done+" of "+total+" sets completed · "+pct+"%";
+document.getElementById("progress").style.width=pct+"%";
+if(done===total&&!saved.history.includes(day)){saved.history.push(day);save()}
+if(done!==total&&saved.history.includes(day)){saved.history=saved.history.filter(x=>x!==day);save()}
+document.getElementById("history").textContent=saved.history.length+" workout days completed: "+(saved.history.join(", ")||"Keep going — your first one is waiting!");
+document.getElementById("days").innerHTML=plans.map((x,i)=>`<button class="day ${i===selected?'active':''} ${saved.history.includes(x.day)?'done':''}" onclick="selectDay(${i})">${x.short}</button>`).join("");
+}
+function selectDay(i){selected=i;render()}
+function toggle(k){saved.checks[k]=!saved.checks[k];save();render()}
+function weight(k,v){saved.weights[k]=v;save()}
+function resetDay(){
+let d=dayKey(selected);
+Object.keys(saved.checks).filter(k=>k.startsWith(d+"-")).forEach(k=>delete saved.checks[k]);
+saved.history=saved.history.filter(x=>x!==d);
+save();render();
+}
+function setTimer(n){pauseTimer();remaining=n;showClock()}
+function showClock(){document.getElementById("clock").textContent=String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0")}
+function startTimer(){if(interval)return;interval=setInterval(()=>{remaining--;showClock();if(remaining<=0){pauseTimer();document.getElementById("clock").textContent="DONE!"}},1000)}
+function pauseTimer(){clearInterval(interval);interval=null}
+render();showClock();
+</script>
+</body>
+</html>
