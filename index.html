@@ -1,149 +1,447 @@
 
+
 <!DOCTYPE html>
+
 <html lang="en">
+
 <head>
+
 <meta charset="UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
+
 <meta name="theme-color" content="#101411">
+
 <title>IRONTRACK</title>
+
 <style>
-:root{--bg:#101411;--panel:#1b211d;--green:#8bea9b;--muted:#a1ada4;--line:#303a32}
+
+:root{--bg:#101411;--panel:#1b211d;--green:#8bea9b;--muted:#a1ada4;--line:#303a32;--field:#111813;--soft:#29342b}
+
+:root.light{--bg:#f2f6f2;--panel:#fff;--green:#258b45;--muted:#5f6d63;--line:#d6e0d8;--field:#f5f8f5;--soft:#e8efe9;color-scheme:light}
+
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:white;font-family:Arial,sans-serif;padding:22px 16px 45px}
-header{max-width:650px;margin:auto}
-.logo{font-size:13px;letter-spacing:4px;color:var(--green);font-weight:bold}
-h1{font-size:34px;margin:9px 0}
-.sub{color:var(--muted);font-size:14px}
-main{max-width:650px;margin:24px auto}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:15px}
-h2{font-size:20px;margin:0 0 12px}
+
+body{margin:0;background:var(--bg);color:var(--fg,white);font-family:Arial,sans-serif;padding:20px 14px 45px;transition:.2s}
+
+:root.light body{color:#17231a}
+
+header,main{max-width:760px;margin:auto}
+
+.logo{font-size:12px;letter-spacing:4px;color:var(--green);font-weight:bold}
+
+h1{font-size:34px;margin:8px 0}
+
+.sub,.muted{color:var(--muted)}.sub{font-size:14px}
+
+main{margin-top:20px}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:14px}
+
+h2{font-size:19px;margin:5px 0 12px}h3{font-size:16px;margin:0 0 5px}
+
+.small{font-size:12px;color:var(--muted)}.muted{font-size:13px}
+
+.nav{display:flex;gap:7px;overflow:auto;padding:3px 0 12px;scrollbar-width:none}
+
+.nav button{white-space:nowrap}
+
+button{cursor:pointer;font:inherit}
+
+.big,.secondary,.day,.set,.nav button,.chip{border-radius:10px;padding:10px 13px}
+
+.big{background:var(--green);color:#102016;border:0;font-weight:bold}
+
+.secondary,.nav button,.chip{background:var(--soft);color:inherit;border:1px solid var(--line)}
+
+.nav button.active{background:var(--green);color:#102016;border-color:var(--green);font-weight:bold}
+
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.day{border:1px solid var(--line);background:#202720;color:white;border-radius:10px;padding:12px 2px;font-size:12px}
+
+.day{border:1px solid var(--line);background:var(--soft);color:inherit;padding:11px 2px;font-size:11px}
+
 .day.active{background:var(--green);color:#102016;border-color:var(--green);font-weight:bold}
+
 .day.done{outline:2px solid var(--green)}
-.progress{height:9px;background:#303a32;border-radius:20px;overflow:hidden;margin:12px 0}
+
+.progress{height:9px;background:var(--line);border-radius:20px;overflow:hidden;margin:11px 0}
+
 .fill{height:100%;width:0;background:var(--green);transition:.2s}
-.muted{color:var(--muted);font-size:13px}
-.exercise{border-top:1px solid var(--line);padding:16px 0}
-.exercise:first-of-type{border:0}
-.exercise h3{font-size:16px;margin:0 0 5px}
-.sets{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-.set{background:#29342b;border:1px solid #435044;color:white;border-radius:9px;padding:10px 13px}
+
+.exercise{border-top:1px solid var(--line);padding:15px 0}.exercise:first-child{border:0}
+
+.sets{display:flex;gap:7px;flex-wrap:wrap;margin:11px 0}
+
+.set{background:var(--soft);border:1px solid var(--line);color:inherit;padding:9px 12px}
+
 .set.checked{background:var(--green);color:#102016;border-color:var(--green)}
-input{background:#111813;color:white;border:1px solid var(--line);border-radius:8px;padding:10px;width:105px}
+
+input,select{background:var(--field);color:inherit;border:1px solid var(--line);border-radius:8px;padding:10px;max-width:100%}
+
+input[type=number]{width:105px}input[type=text]{width:100%}
+
 label{font-size:12px;color:var(--muted);margin-right:5px}
-button{cursor:pointer}
-.big{background:var(--green);color:#102016;border:0;border-radius:10px;padding:12px 16px;font-weight:bold}
-.secondary{background:#29342b;color:white;border:1px solid var(--line);border-radius:10px;padding:10px}
+
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+
+.stat{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:13px}
+
+.stat strong{display:block;font-size:23px;color:var(--green);margin-top:5px}
+
 .timer{font-size:38px;font-weight:bold;color:var(--green);margin:10px 0}
+
+.hidden{display:none!important}
+
+.badges{display:flex;gap:8px;flex-wrap:wrap}
+
+.badge{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12px}
+
+.badge.locked{opacity:.4;filter:grayscale(1)}
+
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+
+.calday{padding:9px 2px;border-radius:8px;background:var(--soft);font-size:12px}
+
+.calday.today{outline:1px solid var(--green)}.calday.done{background:var(--green);color:#102016;font-weight:bold}
+
+canvas{width:100%;height:190px;background:var(--field);border-radius:10px}
+
+.listitem{padding:11px 0;border-top:1px solid var(--line)}
+
 footer{text-align:center;color:var(--muted);font-size:12px;margin-top:25px}
+
+@media(min-width:600px){body{padding:28px 20px 50px}.card{padding:20px}}
+
 </style>
+
 </head>
+
 <body>
+
 <header>
-<div class="logo">YOUR TRAINING COMPANION</div>
-<h1>IRONTRACK <span style="color:var(--green)">.</span></h1>
-<div class="sub">Show up. Put in the work. Get stronger.</div>
+
+ <div class="row" style="justify-content:space-between">
+
+  <div><div class="logo">YOUR TRAINING COMPANION</div><h1>IRONTRACK <span style="color:var(--green)">.</span></h1><div class="sub">Show up. Put in the work. Get stronger.</div></div>
+
+  <button class="secondary" onclick="toggleTheme()" id="themeBtn">☀️ Light</button>
+
+ </div>
+
 </header>
+
 <main>
-<section class="card">
-<div class="muted">YOUR WEEKLY TRAINING</div>
-<h2 style="margin-top:8px">Workout Schedule</h2>
-<div class="days" id="days"></div>
-</section>
-<section class="card">
-<div class="muted" id="today"></div>
-<h2 id="focus">Chest + Shoulders</h2>
-<div class="muted" id="progressText">0 sets completed</div>
-<div class="progress"><div class="fill" id="progress"></div></div>
-<div id="exercises"></div>
-<button class="secondary" onclick="resetDay()">Reset today's workout</button>
-</section>
-<section class="card">
-<div class="muted">REST TIMER</div>
-<h2>Between-set recovery</h2>
-<div class="timer" id="clock">01:00</div>
-<div style="display:flex;gap:8px;flex-wrap:wrap">
-<button class="secondary" onclick="setTimer(30)">30 sec</button>
-<button class="secondary" onclick="setTimer(45)">45 sec</button>
-<button class="secondary" onclick="setTimer(60)">60 sec</button>
-<button class="secondary" onclick="setTimer(90)">90 sec</button>
-</div>
-<div style="display:flex;gap:8px;margin-top:12px">
-<button class="big" onclick="startTimer()">Start</button>
-<button class="secondary" onclick="pauseTimer()">Pause</button>
-<button class="secondary" onclick="setTimer(60)">Reset</button>
-</div>
-</section>
-<section class="card">
-<div class="muted">YOUR PROGRESS</div>
-<h2>Training history</h2>
-<div id="history" class="muted"></div>
-</section>
-<footer>IRONTRACK · BUILT FOR CONSISTENCY</footer>
+
+ <nav class="nav" id="nav">
+
+  <button class="active" data-tab="home">Home</button><button data-tab="workout">Workout</button><button data-tab="progress">Progress</button><button data-tab="calendar">Calendar</button><button data-tab="library">Exercise library</button><button data-tab="custom">My workouts</button>
+
+ </nav>
+
+ <section id="home" class="tab">
+
+  <div class="card">
+
+   <div class="small">YOUR TRAINING DASHBOARD</div><h2>Welcome back.</h2>
+
+   <div class="grid2">
+
+    <div class="stat"><span class="small">Total XP</span><strong id="xp">0</strong><span class="small" id="level">Level 1</span></div>
+
+    <div class="stat"><span class="small">Workout streak</span><strong id="streak">0 days</strong><span class="small">Consecutive days</span></div>
+
+    <div class="stat"><span class="small">Workouts completed</span><strong id="workoutCount">0</strong></div>
+
+    <div class="stat"><span class="small">Sets checked off</span><strong id="setCount">0</strong></div>
+
+   </div>
+
+   <div class="progress"><div class="fill" id="xpbar"></div></div><div class="small" id="xpnext">0 / 100 XP to next level</div>
+
+  </div>
+
+  <div class="card"><div class="small">TODAY</div><h2 id="homeToday">Today's workout</h2><p class="muted" id="homeFocus"></p><button class="big" onclick="goTab('workout')">Open workout</button></div>
+
+  <div class="card"><div class="small">RECENT PERSONAL RECORDS</div><h2>Your PRs</h2><div id="homePR" class="muted">Log weights to start setting records.</div></div>
+
+  <div class="card"><div class="small">ACHIEVEMENTS</div><h2>Milestones</h2><div id="homeBadges" class="badges"></div></div>
+
+ </section>
+
+ <section id="workout" class="tab hidden">
+
+  <div class="card">
+
+   <div class="small">YOUR WEEKLY TRAINING</div><h2>Workout schedule</h2><div class="days" id="days"></div>
+
+  </div>
+
+  <div class="card">
+
+   <div class="small" id="today"></div><h2 id="focus">Chest + Shoulders</h2>
+
+   <div class="muted" id="progressText">0 sets completed</div><div class="progress"><div class="fill" id="progress"></div></div>
+
+   <div id="exercises"></div>
+
+   <div class="row"><button class="secondary" onclick="resetDay()">Reset this workout</button></div>
+
+  </div>
+
+  <div class="card"><div class="small">REST TIMER</div><h2>Between-set recovery</h2><div class="timer" id="clock">01:00</div>
+
+   <div class="row"><button class="secondary" onclick="setTimer(30)">30 sec</button><button class="secondary" onclick="setTimer(45)">45 sec</button><button class="secondary" onclick="setTimer(60)">60 sec</button><button class="secondary" onclick="setTimer(90)">90 sec</button></div>
+
+   <div class="row" style="margin-top:12px"><button class="big" onclick="startTimer()">Start</button><button class="secondary" onclick="pauseTimer()">Pause</button><button class="secondary" onclick="setTimer(60)">Reset</button></div>
+
+  </div>
+
+ </section>
+
+ <section id="progress" class="tab hidden">
+
+  <div class="card"><div class="small">YOUR PROGRESS</div><h2>Training history</h2><div id="history" class="muted"></div></div>
+
+  <div class="card"><div class="small">PERSONAL RECORDS</div><h2>Exercise bests</h2><div id="prList" class="muted"></div></div>
+
+  <div class="card"><div class="small">WEIGHT TRACKER</div><h2>Bodyweight</h2><div class="row"><input id="bodyWeight" type="number" min="0" step=".1" placeholder="Weight (lbs)"><button class="big" onclick="addBodyWeight()">Save weight</button></div><p class="small">Track your bodyweight over time. This stays private on this device.</p><div id="bodyHistory" class="muted"></div><canvas id="weightChart" width="700" height="190"></canvas></div>
+
+  <div class="card"><div class="small">LIFTING PROGRESS</div><h2>Weight history</h2><p class="small">Your recorded exercise weights (latest entries).</p><canvas id="liftChart" width="700" height="190"></canvas></div>
+
+ </section>
+
+ <section id="calendar" class="tab hidden">
+
+  <div class="card"><div class="row" style="justify-content:space-between"><button class="secondary" onclick="changeMonth(-1)">‹</button><h2 id="monthTitle"></h2><button class="secondary" onclick="changeMonth(1)">›</button></div><div class="calendar" id="calendarGrid"></div><p class="small">Green days are workouts you completed.</p></div>
+
+  <div class="card"><h2>Consistency</h2><div class="grid2"><div class="stat"><span class="small">Days completed</span><strong id="calendarTotal">0</strong></div><div class="stat"><span class="small">Current streak</span><strong id="calendarStreak">0</strong></div></div></div>
+
+ </section>
+
+ <section id="library" class="tab hidden">
+
+  <div class="card"><div class="small">EXERCISE LIBRARY</div><h2>Find an exercise</h2><input id="librarySearch" type="text" placeholder="Search exercises..." oninput="renderLibrary()"><div id="libraryList"></div></div>
+
+ </section>
+
+ <section id="custom" class="tab hidden">
+
+  <div class="card"><div class="small">BUILD YOUR OWN ROUTINE</div><h2>Create a workout</h2>
+
+   <input id="customName" type="text" placeholder="Workout name (e.g. Upper body)">
+
+   <div class="row" style="margin-top:9px"><input id="customExercise" type="text" placeholder="Exercise name"><input id="customSets" type="number" min="1" max="10" value="3" style="width:75px"><input id="customReps" type="number" min="1" max="100" value="12" style="width:75px"></div>
+
+   <p class="small">Enter exercise, sets, and reps, then add it to your workout.</p><button class="secondary" onclick="addCustomExercise()">Add exercise</button><div id="customDraft" class="muted" style="margin:12px 0"></div><button class="big" onclick="saveCustomWorkout()">Save custom workout</button>
+
+  </div>
+
+  <div class="card"><h2>Your custom workouts</h2><div id="customList" class="muted"></div></div>
+
+ </section>
+
+ <footer>IRONTRACK · BUILT FOR CONSISTENCY</footer>
+
 </main>
+
 <script>
+
 const plans=[
+
 {day:"Monday",short:"MON",focus:"Chest + Shoulders",items:[["Dumbbell Floor Press",4,15],["Shoulder Press",3,12],["Lateral Raises",3,15]]},
+
 {day:"Tuesday",short:"TUE",focus:"Back + Biceps",items:[["Single-Arm Rows",4,15],["Bent-Over Rows",3,15],["Hammer Curls",3,15]]},
+
 {day:"Wednesday",short:"WED",focus:"Legs + Core",items:[["Goblet Squats",3,15],["Romanian Deadlifts",3,15],["Reverse Lunges",3,12],["Dead Bugs",3,15]]},
+
 {day:"Thursday",short:"THU",focus:"Rest + Recovery",items:[]},
+
 {day:"Friday",short:"FRI",focus:"Chest + Back",items:[["Dumbbell Floor Press",4,15],["Single-Arm Rows",4,15],["Dumbbell Pullovers",3,15]]},
+
 {day:"Saturday",short:"SAT",focus:"Shoulders + Arms",items:[["Lateral Raises",3,15],["Bicep Curls",3,15],["Hammer Curls",3,15],["Overhead Tricep Extensions",3,15]]},
+
 {day:"Sunday",short:"SUN",focus:"Rest",items:[]}
+
 ];
+
 const key="irontrack-v1";
-let saved=JSON.parse(localStorage.getItem(key)||'{"checks":{},"weights":{},"history":[]}');
+
+const defaults={checks:{},weights:{},history:[]};
+
+let saved={...defaults,...JSON.parse(localStorage.getItem(key)||"{}")};
+
+saved.checks=saved.checks||{};saved.weights=saved.weights||{};saved.history=saved.history||[];
+
+saved.completeDates=saved.completeDates||[];saved.bodyWeights=saved.bodyWeights||[];saved.custom=saved.custom||[];saved.customChecks=saved.customChecks||{};saved.theme=saved.theme||"dark";
+
 let selected=new Date().getDay()===0?6:new Date().getDay()-1;
-let remaining=60,interval=null;
+
+let remaining=60,interval=null,draft=[],monthCursor=new Date();
+
+const library=[
+
+["Dumbbell Floor Press","Chest","Lie on the floor and press dumbbells upward with control."],
+
+["Shoulder Press","Shoulders","Press dumbbells overhead without arching your lower back."],
+
+["Lateral Raises","Shoulders","Raise light dumbbells out to your sides with a slight bend in your elbows."],
+
+["Single-Arm Rows","Back","Support yourself and pull one dumbbell toward your hip."],
+
+["Bent-Over Rows","Back","Hinge at the hips, keep your back neutral, and row."],
+
+["Hammer Curls","Arms","Curl dumbbells with palms facing each other."],
+
+["Goblet Squats","Legs","Hold one dumbbell at your chest and squat with control."],
+
+["Romanian Deadlifts","Legs","Push hips back while keeping dumbbells close to your legs."],
+
+["Reverse Lunges","Legs","Step backward, lower under control, and alternate legs."],
+
+["Dead Bugs","Core","Move opposite arm and leg while keeping your lower back steady."],
+
+["Dumbbell Pullovers","Chest / Back","Lower one dumbbell behind your head with controlled range."],
+
+["Bicep Curls","Arms","Curl with elbows close to your sides."],
+
+["Overhead Tricep Extensions","Arms","Lower a dumbbell behind your head, then extend carefully."]
+
+];
+
 function save(){localStorage.setItem(key,JSON.stringify(saved))}
-function dayKey(i){return plans[i].day}
+
+function dateKey(d=new Date()){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+function allPlans(){return plans.concat(saved.custom.map((w,i)=>({day:"Custom "+(i+1),short:"C"+(i+1),focus:w.name,items:w.items,custom:true,index:i})))}
+
+function currentPlan(){return allPlans()[selected]}
+
+function dayKey(i){return allPlans()[i].day}
+
+function goTab(name){document.querySelectorAll(".tab").forEach(x=>x.classList.add("hidden"));document.getElementById(name).classList.remove("hidden");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));if(name==="progress")renderProgress();if(name==="calendar")renderCalendar();if(name==="library")renderLibrary();if(name==="custom")renderCustom()}
+
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>goTab(b.dataset.tab)));
+
 function render(){
-const p=plans[selected],day=dayKey(selected);
-document.getElementById("days").innerHTML=plans.map((x,i)=>`<button class="day ${i===selected?'active':''} ${saved.history.includes(x.day)?'done':''}" onclick="selectDay(${i})">${x.short}</button>`).join("");
-document.getElementById("today").textContent=day.toUpperCase()+" WORKOUT";
+
+const list=allPlans();if(selected>=list.length)selected=0;
+
+const p=list[selected],day=p.day,checkObj=p.custom?saved.customChecks:saved.checks;
+
+document.getElementById("days").innerHTML=list.map((x,i)=>{let total=x.items.reduce((n,e)=>n+e[1],0),done=x.items.reduce((n,e,j)=>n+Array.from({length:e[1]},(_,s)=>checkObj[(x.day+"-"+j+"-"+s)]?1:0).reduce((a,b)=>a+b,0),0);return `<button class="day ${i===selected?"active":""} ${total&&done===total?"done":""}" onclick="selectDay(${i})">${safe(x.short)}</button>`}).join("");
+
+document.getElementById("today").textContent=(p.custom?"CUSTOM WORKOUT":p.day.toUpperCase()+" WORKOUT");
+
 document.getElementById("focus").textContent=p.focus;
-if(!p.items.length){
-document.getElementById("progressText").textContent="Recovery day — let your body recharge.";
-document.getElementById("progress").style.width="0%";
-document.getElementById("exercises").innerHTML='<p class="muted">No lifting today. Take a walk, stretch gently, hydrate and get good sleep.</p>';
-return;
-}
-let total=p.items.reduce((n,x)=>n+x[1],0),done=0;
-let html="";
-p.items.forEach((x,i)=>{
-let name=x[0],sets=x[1],reps=x[2],weightKey=day+"-"+i;
-html+=`<div class="exercise"><h3>${name}</h3><div class="muted">${sets} sets × ${reps} reps</div><div class="sets">`;
-for(let s=0;s<sets;s++){
-let k=day+"-"+i+"-"+s,checked=!!saved.checks[k];
-if(checked)done++;
-html+=`<button class="set ${checked?'checked':''}" onclick="toggle('${k}')">${checked?'✓ ':'Set '}${s+1}</button>`;
-}
-html+=`</div><label>Weight (lbs)</label><input type="number" min="0" placeholder="e.g. 10" value="${saved.weights[weightKey]||''}" onchange="weight('${weightKey}',this.value)"></div>`;
-});
+
+if(!p.items.length){document.getElementById("progressText").textContent="Recovery day — let your body recharge.";document.getElementById("progress").style.width="0%";document.getElementById("exercises").innerHTML='<p class="muted">No lifting today. Take a walk, stretch gently, hydrate and get good sleep.</p>';renderDashboard();renderHistory();return}
+
+let total=p.items.reduce((n,x)=>n+x[1],0),done=0,html="";
+
+p.items.forEach((x,i)=>{let name=x[0],sets=x[1],reps=x[2],weightKey=day+"-"+i,checks=p.custom?saved.customChecks:saved.checks;
+
+html+=`<div class="exercise"><h3>${safe(name)}</h3><div class="muted">${sets} sets × ${reps} reps</div><div class="sets">`;
+
+for(let s=0;s<sets;s++){let k=day+"-"+i+"-"+s,checked=!!checks[k];if(checked)done++;html+=`<button class="set ${checked?"checked":""}" onclick="toggle('${safe(k)}',${p.custom})">${checked?"✓ ":"Set "}${s+1}</button>`}
+
+html+=`</div><label>Weight (lbs)</label><input type="number" min="0" step=".5" placeholder="e.g. 10" value="${safe(saved.weights[weightKey]||"")}" onchange="weight('${safe(weightKey)}',this.value,'${safe(name)}')"></div>`});
+
 document.getElementById("exercises").innerHTML=html;
-let pct=Math.round(done/total*100);
-document.getElementById("progressText").textContent=done+" of "+total+" sets completed · "+pct+"%";
-document.getElementById("progress").style.width=pct+"%";
-if(done===total&&!saved.history.includes(day)){saved.history.push(day);save()}
-if(done!==total&&saved.history.includes(day)){saved.history=saved.history.filter(x=>x!==day);save()}
-document.getElementById("history").textContent=saved.history.length+" workout days completed: "+(saved.history.join(", ")||"Keep going — your first one is waiting!");
-document.getElementById("days").innerHTML=plans.map((x,i)=>`<button class="day ${i===selected?'active':''} ${saved.history.includes(x.day)?'done':''}" onclick="selectDay(${i})">${x.short}</button>`).join("");
+
+let pct=Math.round(done/total*100);document.getElementById("progressText").textContent=done+" of "+total+" sets completed · "+pct+"%";document.getElementById("progress").style.width=pct+"%";
+
+if(done===total){markDate();if(!p.custom&&!saved.history.includes(day))saved.history.push(day)}
+
+if(done!==total){saved.completeDates=saved.completeDates.filter(d=>d!==dateKey());if(!p.custom&&saved.history.includes(day))saved.history=saved.history.filter(x=>x!==day)}
+
+save();renderHistory();renderDashboard();
+
 }
+
 function selectDay(i){selected=i;render()}
-function toggle(k){saved.checks[k]=!saved.checks[k];save();render()}
-function weight(k,v){saved.weights[k]=v;save()}
-function resetDay(){
-let d=dayKey(selected);
-Object.keys(saved.checks).filter(k=>k.startsWith(d+"-")).forEach(k=>delete saved.checks[k]);
-saved.history=saved.history.filter(x=>x!==d);
-save();render();
+
+function toggle(k,isCustom){let obj=isCustom?saved.customChecks:saved.checks;obj[k]=!obj[k];save();render()}
+
+function weight(k,v,name){saved.weights[k]=v;if(v!==""&&Number(v)>0){saved.liftLogs=saved.liftLogs||[];saved.liftLogs.push({name,weight:Number(v),date:dateKey()})}save();renderDashboard()}
+
+function resetDay(){let d=dayKey(selected),obj=currentPlan().custom?saved.customChecks:saved.checks;Object.keys(obj).filter(k=>k.startsWith(d+"-")).forEach(k=>delete obj[k]);if(!currentPlan().custom)saved.history=saved.history.filter(x=>x!==d);save();render()}
+
+function markDate(){let d=dateKey();if(!saved.completeDates.includes(d))saved.completeDates.push(d);save()}
+
+function renderHistory(){document.getElementById("history").textContent=saved.history.length+" original schedule days completed: "+(saved.history.join(", ")||"Keep going — your first one is waiting!")}
+
+function totalSets(){return Object.values(saved.checks).filter(Boolean).length+Object.values(saved.customChecks).filter(Boolean).length}
+
+function workoutDates(){return [...new Set(saved.completeDates)].sort()}
+
+function streak(){let dates=workoutDates(),n=0,d=new Date();if(!dates.includes(dateKey(d)))d.setDate(d.getDate()-1);while(dates.includes(dateKey(d))){n++;d.setDate(d.getDate()-1)}return n}
+
+function xpTotal(){return totalSets()*10+workoutDates().length*50}
+
+function renderDashboard(){
+
+let xp=xpTotal(),level=Math.floor(xp/100)+1,within=xp%100,dates=workoutDates();
+
+document.getElementById("xp").textContent=xp;document.getElementById("level").textContent="Level "+level;document.getElementById("xpbar").style.width=within+"%";document.getElementById("xpnext").textContent=within+" / 100 XP to next level";
+
+document.getElementById("streak").textContent=streak()+" days";document.getElementById("workoutCount").textContent=dates.length;document.getElementById("setCount").textContent=totalSets();
+
+let todayIndex=new Date().getDay()===0?6:new Date().getDay()-1;document.getElementById("homeToday").textContent=plans[todayIndex].day;document.getElementById("homeFocus").textContent=plans[todayIndex].focus;
+
+let prs=personalRecords();document.getElementById("homePR").innerHTML=prs.length?prs.slice(0,3).map(p=>`<div class="listitem"><b>${safe(p.name)}</b> — ${p.weight} lbs</div>`).join(""):"Log weights to start setting records.";
+
+let achievements=[["First workout",dates.length>=1],["5 workouts",dates.length>=5],["10 workouts",dates.length>=10],["25 workouts",dates.length>=25],["100 sets",totalSets()>=100],["7-day streak",streak()>=7],["First PR",prs.length>0]];
+
+document.getElementById("homeBadges").innerHTML=achievements.map(a=>`<div class="badge ${a[1]?"":"locked"}">${a[1]?"🏅":"🔒"} ${a[0]}</div>`).join("");
+
 }
+
+function personalRecords(){let map={};allPlans().forEach(p=>p.items.forEach((item,i)=>{let n=Number(saved.weights[p.day+"-"+i]);if(n>0&&(!map[item[0]]||n>map[item[0]].weight))map[item[0]]={name:item[0],weight:n}}));(saved.liftLogs||[]).forEach(x=>{let n=Number(x.weight);if(n>0&&(!map[x.name]||n>map[x.name].weight))map[x.name]={name:x.name,weight:n}});return Object.values(map).sort((a,b)=>b.weight-a.weight)}
+
+function renderProgress(){renderHistory();let prs=personalRecords();document.getElementById("prList").innerHTML=prs.length?prs.map(p=>`<div class="listitem"><b>${safe(p.name)}</b><span style="float:right;color:var(--green)">${p.weight} lbs</span></div>`).join(""):"Add weights to exercises to see your personal records.";document.getElementById("bodyHistory").innerHTML=saved.bodyWeights.length?saved.bodyWeights.slice().reverse().slice(0,8).map(x=>`<div class="listitem">${x.date} — <b>${x.weight} lbs</b></div>`).join(""):"No bodyweight entries yet.";drawChart("weightChart",saved.bodyWeights.map(x=>x.weight));drawChart("liftChart",(saved.liftLogs||[]).slice(-12).map(x=>x.weight))}
+
+function drawChart(id,values){let c=document.getElementById(id),ctx=c.getContext("2d"),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue("--line");ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(30,15);ctx.lineTo(30,h-25);ctx.lineTo(w-10,h-25);ctx.stroke();if(!values.length){ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--muted");ctx.font="18px Arial";ctx.fillText("Add entries to see your chart",45,h/2);return}let min=Math.min(...values),max=Math.max(...values);if(min===max){min=Math.max(0,min-1);max=max+1}ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue("--green");ctx.lineWidth=4;ctx.beginPath();values.forEach((v,i)=>{let x=35+i*(w-55)/Math.max(1,values.length-1),y=h-28-(v-min)/(max-min)*(h-55);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.stroke();ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--green");values.forEach((v,i)=>{let x=35+i*(w-55)/Math.max(1,values.length-1),y=h-28-(v-min)/(max-min)*(h-55);ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill()})}
+
+function addBodyWeight(){let v=Number(document.getElementById("bodyWeight").value);if(!v||v<=0){alert("Enter a valid bodyweight first.");return}saved.bodyWeights.push({weight:v,date:dateKey()});save();document.getElementById("bodyWeight").value="";renderProgress()}
+
+function renderCalendar(){let y=monthCursor.getFullYear(),m=monthCursor.getMonth();document.getElementById("monthTitle").textContent=monthCursor.toLocaleString("en-US",{month:"long",year:"numeric"});let first=new Date(y,m,1).getDay(),count=new Date(y,m+1,0).getDate(),today=dateKey(),html=["S","M","T","W","T","F","S"].map(x=>`<div class="small">${x}</div>`).join("");for(let i=0;i<first;i++)html+="<div></div>";for(let d=1;d<=count;d++){let date=dateKey(new Date(y,m,d));html+=`<div class="calday ${saved.completeDates.includes(date)?"done":""} ${date===today?"today":""}">${d}</div>`}document.getElementById("calendarGrid").innerHTML=html;document.getElementById("calendarTotal").textContent=workoutDates().length;document.getElementById("calendarStreak").textContent=streak()}
+
+function changeMonth(n){monthCursor.setMonth(monthCursor.getMonth()+n);renderCalendar()}
+
+function renderLibrary(){let q=(document.getElementById("librarySearch").value||"").toLowerCase();document.getElementById("libraryList").innerHTML=library.filter(x=>x.join(" ").toLowerCase().includes(q)).map(x=>`<div class="listitem"><b>${safe(x[0])}</b><div class="small">${safe(x[1])}</div><p class="muted">${safe(x[2])}</p></div>`).join("")||"No exercises found."}
+
+function addCustomExercise(){let name=document.getElementById("customExercise").value.trim(),sets=Number(document.getElementById("customSets").value),reps=Number(document.getElementById("customReps").value);if(!name||sets<1||reps<1){alert("Enter an exercise, sets, and reps.");return}draft.push([name,sets,reps]);document.getElementById("customExercise").value="";renderDraft()}
+
+function renderDraft(){document.getElementById("customDraft").innerHTML=draft.map((x,i)=>`<div class="listitem">${safe(x[0])} — ${x[1]} × ${x[2]} <button class="secondary" onclick="draft.splice(${i},1);renderDraft()">Remove</button></div>`).join("")||"No exercises added yet."}
+
+function saveCustomWorkout(){let name=document.getElementById("customName").value.trim();if(!name||!draft.length){alert("Add a workout name and at least one exercise.");return}saved.custom.push({name,items:draft.slice()});draft=[];document.getElementById("customName").value="";renderDraft();save();renderCustom();alert("Custom workout saved!")}
+
+function renderCustom(){document.getElementById("customList").innerHTML=saved.custom.map((w,i)=>`<div class="listitem"><b>${safe(w.name)}</b><div class="small">${w.items.map(x=>safe(x[0])+" "+x[1]+"×"+x[2]).join(" · ")}</div><div class="row" style="margin-top:8px"><button class="secondary" onclick="selectCustom(${i})">Open workout</button><button class="secondary" onclick="deleteCustom(${i})">Delete</button></div></div>`).join("")||"No custom workouts yet."}
+
+function selectCustom(i){selected=plans.length+i;goTab("workout");render()}
+
+function deleteCustom(i){if(!confirm("Delete this custom workout?"))return;saved.custom.splice(i,1);selected=Math.min(selected,allPlans().length-1);save();renderCustom();render()}
+
+function toggleTheme(){saved.theme=saved.theme==="dark"?"light":"dark";applyTheme();save()}
+
+function applyTheme(){document.documentElement.classList.toggle("light",saved.theme==="light");document.getElementById("themeBtn").textContent=saved.theme==="light"?"🌙 Dark":"☀️ Light";document.querySelector('meta[name="theme-color"]').content=saved.theme==="light"?"#f2f6f2":"#101411"}
+
 function setTimer(n){pauseTimer();remaining=n;showClock()}
+
 function showClock(){document.getElementById("clock").textContent=String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0")}
-function startTimer(){if(interval)return;interval=setInterval(()=>{remaining--;showClock();if(remaining<=0){pauseTimer();document.getElementById("clock").textContent="DONE!"}},1000)}
+
+function startTimer(){if(interval)return;interval=setInterval(()=>{remaining--;showClock();if(remaining<=0){pauseTimer();document.getElementById("clock").textContent="DONE!";if("vibrate" in navigator)navigator.vibrate(200)}},1000)}
+
 function pauseTimer(){clearInterval(interval);interval=null}
-render();showClock();
+
+applyTheme();render();renderDashboard();renderHistory();showClock();
+
 </script>
+
 </body>
-</html
+
+</html>
