@@ -6,19 +6,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101411">
 <title>IRONTRACK</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#101411;--panel:#1b211d;--green:#8bea9b;--muted:#a1ada4;--line:#303a32}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:white;font-family:Arial,sans-serif;padding:22px 16px 45px}
-header,main{max-width:650px;margin:auto}
+header{max-width:650px;margin:auto}
 .logo{font-size:13px;letter-spacing:4px;color:var(--green);font-weight:bold}
 h1{font-size:34px;margin:9px 0}
 .sub{color:var(--muted);font-size:14px}
-main{margin:24px auto}
+main{max-width:650px;margin:24px auto}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:15px}
 h2{font-size:20px;margin:0 0 12px}
-h3{font-size:16px;margin:0 0 5px}
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .day{border:1px solid var(--line);background:#202720;color:white;border-radius:10px;padding:12px 2px;font-size:12px}
 .day.active{background:var(--green);color:#102016;border-color:var(--green);font-weight:bold}
@@ -28,104 +26,31 @@ h3{font-size:16px;margin:0 0 5px}
 .muted{color:var(--muted);font-size:13px}
 .exercise{border-top:1px solid var(--line);padding:16px 0}
 .exercise:first-of-type{border:0}
+.exercise h3{font-size:16px;margin:0 0 5px}
 .sets{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .set{background:#29342b;border:1px solid #435044;color:white;border-radius:9px;padding:10px 13px}
 .set.checked{background:var(--green);color:#102016;border-color:var(--green)}
-input{background:#111813;color:white;border:1px solid var(--line);border-radius:8px;padding:12px;width:100%;margin:6px 0 12px}
-label{font-size:12px;color:var(--muted);display:block}
+input{background:#111813;color:white;border:1px solid var(--line);border-radius:8px;padding:10px;width:105px}
+label{font-size:12px;color:var(--muted);margin-right:5px}
 button{cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
 .big{background:var(--green);color:#102016;border:0;border-radius:10px;padding:12px 16px;font-weight:bold}
 .secondary{background:#29342b;color:white;border:1px solid var(--line);border-radius:10px;padding:10px}
 .timer{font-size:38px;font-weight:bold;color:var(--green);margin:10px 0}
 footer{text-align:center;color:var(--muted);font-size:12px;margin-top:25px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.row input{flex:1;min-width:130px}
-.profile-item{background:#202720;border:1px solid var(--line);border-radius:11px;padding:13px;margin:9px 0}
-.status{font-size:13px;color:var(--green);margin-top:10px;min-height:18px}
-.status.error{color:#ff9999}
-.small{font-size:12px;color:var(--muted)}
-.auth-card{max-width:450px;margin:25px auto}
-.auth-card input{margin-top:7px}
-.hidden{display:none!important}
-.pill{display:inline-block;background:#29342b;border-radius:20px;padding:5px 9px;font-size:11px;color:var(--green);margin:3px}
 </style>
 </head>
 <body>
-
 <header>
 <div class="logo">YOUR TRAINING COMPANION</div>
 <h1>IRONTRACK <span style="color:var(--green)">.</span></h1>
 <div class="sub">Show up. Put in the work. Get stronger.</div>
 </header>
-
-<!-- LOGIN AND SIGNUP -->
-<section class="card auth-card" id="authCard">
-<div class="muted">WELCOME TO IRONTRACK</div>
-<h2 style="margin-top:8px">Create your account</h2>
-<label>Username</label>
-<input id="signupUsername" placeholder="Choose a username" maxlength="20">
-<label>Email</label>
-<input id="authEmail" type="email" placeholder="Your email address">
-<label>Password</label>
-<input id="authPassword" type="password" placeholder="At least 8 characters">
-<div class="row">
-<button class="big" onclick="signUp()">Create account</button>
-<button class="secondary" onclick="logIn()">Log in</button>
-</div>
-<div class="status" id="authMessage"></div>
-<p class="small">Your email and password are private. Friends can see your username and workout progress, not your personal account information.</p>
-</section>
-
-<main id="app" class="hidden">
-
-<!-- ACCOUNT -->
-<section class="card">
-<div class="muted">YOUR ACCOUNT</div>
-<h2 id="welcome">Welcome!</h2>
-<label>Change your username</label>
-<div class="row">
-<input id="profileUsername" maxlength="20" placeholder="Your username">
-<button class="big" onclick="saveUsername()">Save</button>
-</div>
-<div class="row">
-<button class="secondary" onclick="logOut()">Log out</button>
-</div>
-<div class="status" id="accountMessage"></div>
-</section>
-
-<!-- FRIENDS -->
-<section class="card">
-<div class="muted">IRONTRACK COMMUNITY</div>
-<h2>Find friends</h2>
-<p class="small">Search by username to find people and send friend requests.</p>
-<div class="row">
-<input id="friendSearch" placeholder="Search username" maxlength="20">
-<button class="big" onclick="searchUsers()">Search</button>
-</div>
-<div id="searchResults"></div>
-<div class="status" id="friendMessage"></div>
-</section>
-
-<section class="card">
-<div class="muted">FRIEND REQUESTS</div>
-<h2>Requests for you</h2>
-<div id="requestsList" class="muted">No requests yet.</div>
-</section>
-
-<section class="card">
-<div class="muted">YOUR COMMUNITY</div>
-<h2>My friends</h2>
-<div id="friendsList" class="muted">No friends added yet.</div>
-</section>
-
-<!-- WORKOUT SCHEDULE -->
+<main>
 <section class="card">
 <div class="muted">YOUR WEEKLY TRAINING</div>
 <h2 style="margin-top:8px">Workout Schedule</h2>
 <div class="days" id="days"></div>
 </section>
-
 <section class="card">
 <div class="muted" id="today"></div>
 <h2 id="focus">Chest + Shoulders</h2>
@@ -134,41 +59,30 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:25px}
 <div id="exercises"></div>
 <button class="secondary" onclick="resetDay()">Reset today's workout</button>
 </section>
-
 <section class="card">
 <div class="muted">REST TIMER</div>
 <h2>Between-set recovery</h2>
 <div class="timer" id="clock">01:00</div>
-<div class="row">
+<div style="display:flex;gap:8px;flex-wrap:wrap">
 <button class="secondary" onclick="setTimer(30)">30 sec</button>
 <button class="secondary" onclick="setTimer(45)">45 sec</button>
 <button class="secondary" onclick="setTimer(60)">60 sec</button>
 <button class="secondary" onclick="setTimer(90)">90 sec</button>
 </div>
-<div class="row" style="margin-top:12px">
+<div style="display:flex;gap:8px;margin-top:12px">
 <button class="big" onclick="startTimer()">Start</button>
 <button class="secondary" onclick="pauseTimer()">Pause</button>
 <button class="secondary" onclick="setTimer(60)">Reset</button>
 </div>
 </section>
-
 <section class="card">
 <div class="muted">YOUR PROGRESS</div>
 <h2>Training history</h2>
 <div id="history" class="muted"></div>
-<div class="status" id="syncMessage">Your progress will sync to your account.</div>
 </section>
-
 <footer>IRONTRACK · BUILT FOR CONSISTENCY</footer>
 </main>
-
 <script>
-// SUPABASE CONNECTION
-const SUPABASE_URL = "https://ckjegpuytwqgaczhmrda.supabase.co";
-const SUPABASE_KEY = "sb_publishable_7zycDrWgR4fOGrLgb_Pf-A_nHYn_poM";
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-// WORKOUT SCHEDULE
 const plans=[
 {day:"Monday",short:"MON",focus:"Chest + Shoulders",items:[["Dumbbell Floor Press",4,15],["Shoulder Press",3,12],["Lateral Raises",3,15]]},
 {day:"Tuesday",short:"TUE",focus:"Back + Biceps",items:[["Single-Arm Rows",4,15],["Bent-Over Rows",3,15],["Hammer Curls",3,15]]},
@@ -178,408 +92,58 @@ const plans=[
 {day:"Saturday",short:"SAT",focus:"Shoulders + Arms",items:[["Lateral Raises",3,15],["Bicep Curls",3,15],["Hammer Curls",3,15],["Overhead Tricep Extensions",3,15]]},
 {day:"Sunday",short:"SUN",focus:"Rest",items:[]}
 ];
-
 const key="irontrack-v1";
-const emptySaved=()=>({checks:{},weights:{},history:[]});
-let saved=emptySaved();
-let currentUser=null;
+let saved=JSON.parse(localStorage.getItem(key)||'{"checks":{},"weights":{},"history":[]}');
 let selected=new Date().getDay()===0?6:new Date().getDay()-1;
 let remaining=60,interval=null;
-let syncQueue=Promise.resolve();
-
-function localKey(){
- return currentUser ? key+"-"+currentUser.id : key;
-}
-function save(){
- localStorage.setItem(localKey(),JSON.stringify(saved));
- if(currentUser) syncWorkout();
-}
-function setMessage(id,message,error=false){
- const el=document.getElementById(id);
- el.textContent=message;
- el.className="status"+(error?" error":"");
-}
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-function validUsername(name){
- return /^[a-zA-Z0-9_]{3,20}$/.test(name);
-}
-
-// ACCOUNT CREATION
-async function signUp(){
- const email=document.getElementById("authEmail").value.trim();
- const password=document.getElementById("authPassword").value;
- const username=document.getElementById("signupUsername").value.trim();
-
- if(!validUsername(username)){
-  setMessage("authMessage","Username must be 3–20 characters using letters, numbers, or underscores.",true);
-  return;
- }
- if(!email||password.length<8){
-  setMessage("authMessage","Enter your email and a password with at least 8 characters.",true);
-  return;
- }
-
- setMessage("authMessage","Creating your account...");
- const {data,error}=await sb.auth.signUp({email,password});
- if(error){
-  setMessage("authMessage",error.message,true);
-  return;
- }
-
- localStorage.setItem("irontrack-pending-username",username);
-
- if(data.session){
-  await handleSignedIn(data.user);
-  setMessage("accountMessage","Your account is ready!");
- }else{
-  setMessage("authMessage","Account created! Check your email for a confirmation link, then come back and log in.");
- }
-}
-
-// LOG IN
-async function logIn(){
- const email=document.getElementById("authEmail").value.trim();
- const password=document.getElementById("authPassword").value;
- if(!email||!password){
-  setMessage("authMessage","Enter your email and password.",true);
-  return;
- }
- setMessage("authMessage","Logging in...");
- const {data,error}=await sb.auth.signInWithPassword({email,password});
- if(error){
-  setMessage("authMessage",error.message,true);
-  return;
- }
- await handleSignedIn(data.user);
-}
-
-// LOG OUT
-async function logOut(){
- await sb.auth.signOut();
-}
-
-// ACCOUNT SESSION
-async function handleSignedOut(){
- currentUser=null;
- document.getElementById("app").classList.add("hidden");
- document.getElementById("authCard").classList.remove("hidden");
-}
-async function handleSignedIn(user){
- if(currentUser?.id===user.id && !document.getElementById("app").classList.contains("hidden")) return;
-
- currentUser=user;
- document.getElementById("authCard").classList.add("hidden");
- document.getElementById("app").classList.remove("hidden");
-
- await loadProfile();
- await loadCloudWorkout();
- render();
- await refreshSocial();
-}
-
-async function loadProfile(){
- const {data,error}=await sb.from("profiles").select("id,username").eq("id",currentUser.id).maybeSingle();
- if(error){
-  setMessage("accountMessage","Could not load profile: "+error.message,true);
-  return;
- }
- let username=data?.username||"user";
- const pending=localStorage.getItem("irontrack-pending-username");
- if(pending && validUsername(pending)){
-  const result=await sb.from("profiles").update({username:pending}).eq("id",currentUser.id);
-  if(!result.error){
-   username=pending;
-   localStorage.removeItem("irontrack-pending-username");
-  }
- }
- document.getElementById("welcome").textContent="Welcome, "+username+"!";
- document.getElementById("profileUsername").value=username;
-}
-
-// SAVE USERNAME
-async function saveUsername(){
- const username=document.getElementById("profileUsername").value.trim();
- if(!validUsername(username)){
-  setMessage("accountMessage","Use 3–20 letters, numbers, or underscores.",true);
-  return;
- }
- const {error}=await sb.from("profiles").update({username}).eq("id",currentUser.id);
- if(error){
-  setMessage("accountMessage",error.code==="23505"?"That username is already taken.":error.message,true);
-  return;
- }
- document.getElementById("welcome").textContent="Welcome, "+username+"!";
- setMessage("accountMessage","Username updated!");
-}
-
-// CLOUD WORKOUT STORAGE
-async function loadCloudWorkout(){
- const userKey=key+"-"+currentUser.id;
- const {data,error}=await sb.from("workouts").select("exercises").eq("user_id",currentUser.id).maybeSingle();
- if(error){
-  setMessage("syncMessage","Cloud loading error: "+error.message,true);
-  return;
- }
-
- if(data && data.exercises && typeof data.exercises==="object"){
-  saved={...emptySaved(),...data.exercises};
-  localStorage.setItem(userKey,JSON.stringify(saved));
- }else{
-  const personal=localStorage.getItem(userKey);
-  if(personal){
-   try{saved={...emptySaved(),...JSON.parse(personal)}}catch(e){saved=emptySaved()}
-  }else{
-   // Migrate old device-only progress to the first account used on this device.
-   const alreadyMigrated=localStorage.getItem("irontrack-guest-migrated");
-   const guest=localStorage.getItem(key);
-   if(!alreadyMigrated && guest){
-    try{saved={...emptySaved(),...JSON.parse(guest)}}catch(e){saved=emptySaved()}
-    localStorage.setItem("irontrack-guest-migrated","yes");
-   }else{
-    saved=emptySaved();
-   }
-  }
-  localStorage.setItem(userKey,JSON.stringify(saved));
-  await syncWorkout();
- }
- setMessage("syncMessage","Your workout progress is connected to your account.");
-}
-
-function syncWorkout(){
- if(!currentUser)return;
- const userId=currentUser.id;
- const workoutData={
-  user_id:userId,
-  workout_name:"IronTrack progress",
-  workout_date:new Date().toISOString().slice(0,10),
-  exercises:saved,
-  completed:saved.history.length>0
- };
- syncQueue=syncQueue.then(async()=>{
-  if(!currentUser || currentUser.id!==userId)return;
-  const {error}=await sb.from("workouts").upsert(workoutData,{onConflict:"user_id"});
-  if(error){
-   setMessage("syncMessage","Sync error: "+error.message,true);
-  }else{
-   setMessage("syncMessage","Saved to your IronTrack account ✓");
-  }
- }).catch(error=>setMessage("syncMessage","Sync error: "+error.message,true));
- return syncQueue;
-}
-
-// FRIEND SEARCH
-async function searchUsers(){
- const query=document.getElementById("friendSearch").value.trim();
- if(query.length<2){
-  setMessage("friendMessage","Enter at least 2 characters to search.",true);
-  return;
- }
- document.getElementById("searchResults").innerHTML='<p class="muted">Searching...</p>';
- const {data,error}=await sb.from("profiles")
-  .select("id,username")
-  .ilike("username","%"+query+"%")
-  .neq("id",currentUser.id)
-  .limit(10);
-
- if(error){
-  document.getElementById("searchResults").textContent="Search error: "+error.message;
-  return;
- }
- if(!data.length){
-  document.getElementById("searchResults").innerHTML='<p class="muted">No users found.</p>';
-  return;
- }
- document.getElementById("searchResults").innerHTML=data.map(person=>`
-  <div class="profile-item">
-   <strong>@${escapeHTML(person.username)}</strong>
-   <button class="secondary" onclick="sendRequest('${person.id}')">Add friend</button>
-  </div>`).join("");
- setMessage("friendMessage","");
-}
-
-// SEND FRIEND REQUEST
-async function sendRequest(id){
- const {error}=await sb.from("friend_requests").insert({
-  sender_id:currentUser.id,
-  receiver_id:id
- });
- if(error){
-  setMessage("friendMessage",error.code==="23505"?"A request already exists between these accounts.":error.message,true);
-  return;
- }
- setMessage("friendMessage","Friend request sent!");
-}
-
-// LOAD REQUESTS AND FRIENDS
-async function refreshSocial(){
- await loadRequests();
- await loadFriends();
-}
-
-async function loadRequests(){
- const box=document.getElementById("requestsList");
- const {data,error}=await sb.from("friend_requests")
-  .select("id,sender_id")
-  .eq("receiver_id",currentUser.id)
-  .eq("status","pending");
-
- if(error){box.textContent="Could not load requests.";return}
- if(!data.length){box.textContent="No friend requests yet.";return}
-
- const ids=data.map(x=>x.sender_id);
- const {data:profiles}=await sb.from("profiles").select("id,username").in("id",ids);
- const names=Object.fromEntries((profiles||[]).map(x=>[x.id,x.username]));
-
- box.innerHTML=data.map(req=>`
-  <div class="profile-item">
-   <strong>@${escapeHTML(names[req.sender_id]||"User")}</strong>
-   <div class="row" style="margin-top:8px">
-    <button class="big" onclick="respondRequest('${req.id}','accepted')">Accept</button>
-    <button class="secondary" onclick="respondRequest('${req.id}','declined')">Decline</button>
-   </div>
-  </div>`).join("");
-}
-
-async function respondRequest(id,status){
- const {error}=await sb.from("friend_requests").update({status}).eq("id",id);
- if(error){
-  setMessage("friendMessage","Could not update request: "+error.message,true);
-  return;
- }
- setMessage("friendMessage",status==="accepted"?"Friend added!":"Request declined.");
- await refreshSocial();
-}
-
-// FRIEND LIST AND THEIR WORKOUT STATS
-async function loadFriends(){
- const box=document.getElementById("friendsList");
- const {data:links,error}=await sb.from("friendships")
-  .select("friend_id").eq("user_id",currentUser.id);
-
- if(error){box.textContent="Could not load friends.";return}
- if(!links.length){box.textContent="No friends added yet. Search for someone above!";return}
-
- const ids=links.map(x=>x.friend_id);
- const [{data:profiles},{data:workouts}] = await Promise.all([
-  sb.from("profiles").select("id,username").in("id",ids),
-  sb.from("workouts").select("user_id,exercises").in("user_id",ids)
- ]);
-
- const workoutMap=Object.fromEntries((workouts||[]).map(x=>[x.user_id,x.exercises]));
- box.innerHTML=(profiles||[]).map(person=>{
-  const stats=workoutMap[person.id]||emptySaved();
-  const history=stats.history||[];
-  const checks=stats.checks||{};
-  const weights=stats.weights||{};
-  const completed=Object.values(checks).filter(Boolean).length;
-  const weightList=Object.entries(weights).filter(([k,v])=>v!==""&&v!==null);
-  const weightText=weightList.length
-   ?weightList.map(([k,v])=>escapeHTML(k.split("-").slice(1).join(" ")) + ": "+escapeHTML(v)+" lbs").join(", ")
-   :"No weights recorded yet";
-  return `
-   <div class="profile-item">
-    <h3>@${escapeHTML(person.username)}</h3>
-    <span class="pill">${history.length} workout days</span>
-    <span class="pill">${completed} sets checked</span>
-    <p class="small"><strong>Completed days:</strong> ${escapeHTML(history.join(", ")||"No completed days yet")}</p>
-    <p class="small"><strong>Recorded weights:</strong> ${weightText}</p>
-    <button class="secondary" onclick="removeFriend('${person.id}')">Remove friend</button>
-   </div>`;
- }).join("");
-}
-
-// REMOVE FRIEND
-async function removeFriend(friendId){
- if(!confirm("Remove this friend?"))return;
- const first=await sb.from("friendships").delete()
-  .eq("user_id",currentUser.id).eq("friend_id",friendId);
- const second=await sb.from("friendships").delete()
-  .eq("user_id",friendId).eq("friend_id",currentUser.id);
- if(first.error||second.error){
-  setMessage("friendMessage","Could not remove friend. Please try again.",true);
-  return;
- }
- setMessage("friendMessage","Friend removed.");
- await loadFriends();
-}
-
-// WORKOUT TRACKER
+function save(){localStorage.setItem(key,JSON.stringify(saved))}
 function dayKey(i){return plans[i].day}
 function render(){
- const p=plans[selected],day=dayKey(selected);
- document.getElementById("days").innerHTML=plans.map((x,i)=>
-  `<button class="day ${i===selected?'active':''} ${saved.history.includes(x.day)?'done':''}" onclick="selectDay(${i})">${x.short}</button>`
- ).join("");
- document.getElementById("today").textContent=day.toUpperCase()+" WORKOUT";
- document.getElementById("focus").textContent=p.focus;
-
- if(!p.items.length){
-  document.getElementById("progressText").textContent="Recovery day — let your body recharge.";
-  document.getElementById("progress").style.width="0%";
-  document.getElementById("exercises").innerHTML='<p class="muted">No lifting today. Take a walk, stretch gently, hydrate and get good sleep.</p>';
- }else{
-  let total=p.items.reduce((n,x)=>n+x[1],0),done=0;
-  let html="";
-  p.items.forEach((x,i)=>{
-   let name=x[0],sets=x[1],reps=x[2],weightKey=day+"-"+i;
-   html+=`<div class="exercise"><h3>${name}</h3><div class="muted">${sets} sets × ${reps} reps</div><div class="sets">`;
-   for(let s=0;s<sets;s++){
-    let k=day+"-"+i+"-"+s,checked=!!saved.checks[k];
-    if(checked)done++;
-    html+=`<button class="set ${checked?'checked':''}" onclick="toggle('${k}')">${checked?'✓ ':'Set '}${s+1}</button>`;
-   }
-   html+=`</div><label>Weight (lbs)</label><input type="number" min="0" placeholder="e.g. 10" value="${escapeHTML(saved.weights[weightKey]||'')}" onchange="weight('${weightKey}',this.value)"></div>`;
-  });
-  document.getElementById("exercises").innerHTML=html;
-  let pct=Math.round(done/total*100);
-  document.getElementById("progressText").textContent=done+" of "+total+" sets completed · "+pct+"%";
-  document.getElementById("progress").style.width=pct+"%";
-  if(done===total&&!saved.history.includes(day))saved.history.push(day);
-  if(done!==total&&saved.history.includes(day))saved.history=saved.history.filter(x=>x!==day);
- }
- document.getElementById("history").textContent=saved.history.length+" workout days completed: "+(saved.history.join(", ")||"Keep going — your first one is waiting!");
- document.getElementById("days").innerHTML=plans.map((x,i)=>
-  `<button class="day ${i===selected?'active':''} ${saved.history.includes(x.day)?'done':''}" onclick="selectDay(${i})">${x.short}</button>`
- ).join("");
- save();
+const p=plans[selected],day=dayKey(selected);
+document.getElementById("days").innerHTML=plans.map((x,i)=>`<button class="day ${i===selected?'active':''} ${saved.history.includes(x.day)?'done':''}" onclick="selectDay(${i})">${x.short}</button>`).join("");
+document.getElementById("today").textContent=day.toUpperCase()+" WORKOUT";
+document.getElementById("focus").textContent=p.focus;
+if(!p.items.length){
+document.getElementById("progressText").textContent="Recovery day — let your body recharge.";
+document.getElementById("progress").style.width="0%";
+document.getElementById("exercises").innerHTML='<p class="muted">No lifting today. Take a walk, stretch gently, hydrate and get good sleep.</p>';
+return;
 }
-
+let total=p.items.reduce((n,x)=>n+x[1],0),done=0;
+let html="";
+p.items.forEach((x,i)=>{
+let name=x[0],sets=x[1],reps=x[2],weightKey=day+"-"+i;
+html+=`<div class="exercise"><h3>${name}</h3><div class="muted">${sets} sets × ${reps} reps</div><div class="sets">`;
+for(let s=0;s<sets;s++){
+let k=day+"-"+i+"-"+s,checked=!!saved.checks[k];
+if(checked)done++;
+html+=`<button class="set ${checked?'checked':''}" onclick="toggle('${k}')">${checked?'✓ ':'Set '}${s+1}</button>`;
+}
+html+=`</div><label>Weight (lbs)</label><input type="number" min="0" placeholder="e.g. 10" value="${saved.weights[weightKey]||''}" onchange="weight('${weightKey}',this.value)"></div>`;
+});
+document.getElementById("exercises").innerHTML=html;
+let pct=Math.round(done/total*100);
+document.getElementById("progressText").textContent=done+" of "+total+" sets completed · "+pct+"%";
+document.getElementById("progress").style.width=pct+"%";
+if(done===total&&!saved.history.includes(day)){saved.history.push(day);save()}
+if(done!==total&&saved.history.includes(day)){saved.history=saved.history.filter(x=>x!==day);save()}
+document.getElementById("history").textContent=saved.history.length+" workout days completed: "+(saved.history.join(", ")||"Keep going — your first one is waiting!");
+document.getElementById("days").innerHTML=plans.map((x,i)=>`<button class="day ${i===selected?'active':''} ${saved.history.includes(x.day)?'done':''}" onclick="selectDay(${i})">${x.short}</button>`).join("");
+}
 function selectDay(i){selected=i;render()}
-function toggle(k){saved.checks[k]=!saved.checks[k];render()}
+function toggle(k){saved.checks[k]=!saved.checks[k];save();render()}
 function weight(k,v){saved.weights[k]=v;save()}
 function resetDay(){
- let d=dayKey(selected);
- Object.keys(saved.checks).filter(k=>k.startsWith(d+"-")).forEach(k=>delete saved.checks[k]);
- saved.history=saved.history.filter(x=>x!==d);
- render();
+let d=dayKey(selected);
+Object.keys(saved.checks).filter(k=>k.startsWith(d+"-")).forEach(k=>delete saved.checks[k]);
+saved.history=saved.history.filter(x=>x!==d);
+save();render();
 }
-
-// REST TIMER
 function setTimer(n){pauseTimer();remaining=n;showClock()}
-function showClock(){
- document.getElementById("clock").textContent=
- String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0");
-}
-function startTimer(){
- if(interval)return;
- interval=setInterval(()=>{
-  remaining--;showClock();
-  if(remaining<=0){pauseTimer();document.getElementById("clock").textContent="DONE!"}
- },1000);
-}
+function showClock(){document.getElementById("clock").textContent=String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0")}
+function startTimer(){if(interval)return;interval=setInterval(()=>{remaining--;showClock();if(remaining<=0){pauseTimer();document.getElementById("clock").textContent="DONE!"}},1000)}
 function pauseTimer(){clearInterval(interval);interval=null}
-
-// START APP
-sb.auth.onAuthStateChange((event,session)=>{
- if(session) handleSignedIn(session.user);
- else handleSignedOut();
-});
-(async()=>{
- const {data}=await sb.auth.getSession();
- if(data.session)await handleSignedIn(data.session.user);
-})();
+render();showClock();
 </script>
 </body>
 </html>
